@@ -1,0 +1,18 @@
+{
+  "name": "prompt-bundler",
+  "version": "0.1.0",
+  "description": "Resolve prompt templates and partials into one bundle plus a JSONL manifest.",
+  "type": "module",
+  "author": "Gavin Bishop",
+  "license": "MIT",
+  "bin": {
+    "pbundle": "./src/cli.ts"
+  },
+  "scripts": {
+    "bundle": "node --experimental-strip-types src/cli.ts",
+    "test": "node --experimental-strip-types --test tests/"
+  },
+  "engines": {
+    "node": ">=22.7.0"
+  }
+}
