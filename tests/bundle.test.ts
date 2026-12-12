@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -130,6 +130,31 @@ test("help exits zero and usage errors exit two", () => {
   assert.equal(run(["-h"], (line) => lines.push(line)), 0);
   assert.ok(lines[0].startsWith("usage: pbundle"));
   assert.equal(run([], (line) => lines.push(line)), 2);
+});
+
+test("writes bundle and jsonl output", (t) => {
+  const fixture = makeFixture({ rules: "be brief" });
+  cleanup(t, fixture.root);
+
+  const entry = join(fixture.root, "main.md");
+  writeFileSync(entry, "<!-- include: rules -->", "utf8");
+  const out = join(fixture.root, "out.md");
+  const manifest = join(fixture.root, "out.jsonl");
+  const lines: string[] = [];
+
+  const code = run(
+    [entry, "--partials", fixture.partials, "--out", out, "--jsonl", manifest],
+    (line) => lines.push(line),
+  );
+
+  assert.equal(code, 0);
+  assert.equal(readFileSync(out, "utf8"), "be brief");
+  assert.match(lines[0], /1 partials, 8 bytes/);
+  const kinds = readFileSync(manifest, "utf8")
+    .trimEnd()
+    .split("\n")
+    .map((line) => JSON.parse(line).kind);
+  assert.deepEqual(kinds, ["bundle", "done"]);
 });
 
 test("encodes one record per line", () => {
